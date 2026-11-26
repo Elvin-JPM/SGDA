@@ -1,0 +1,153 @@
+@import 'tailwindcss';
+
+/* Modo oscuro controlado por la clase .dark en <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Tokens de diseño (claro / oscuro). Se usan como clases de Tailwind:
+   bg-bg, bg-surface, text-fg, text-muted, border-border, etc.
+--------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --bg: #eef3f9;
+  --surface: #ffffff;
+  --surface-2: #f5f7fb;
+  --surface-3: #eaeff6;
+  --border: #e2e8f0;
+  --fg: #0f172a;
+  --fg-2: #475569;
+  --muted: #64748b;
+  --primary: #0b6bcb;
+  --primary-hover: #0958a8;
+  --primary-soft: #e7f1fc;
+  --ring: #3b82f6;
+
+  /* Gráficos (paleta categórica validada para daltonismo) */
+  --chart-1: #2a78d6; /* ingresado  */
+  --chart-2: #eb6834; /* distribuido */
+  --chart-3: #1baf7a; /* trasladado */
+  --chart-4: #6250d6; /* incidentes */
+  --grid: #e8ecf2;
+  --axis: #94a3b8;
+
+  /* Estados (reservados: nunca se usan como serie) */
+  --good: #0ca30c;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0a0f1c;
+  --surface: #111827;
+  --surface-2: #162033;
+  --surface-3: #1e2a40;
+  --border: #243049;
+  --fg: #e8edf5;
+  --fg-2: #b4c0d3;
+  --muted: #8a97ab;
+  --primary: #3b8fe6;
+  --primary-hover: #5aa2ec;
+  --primary-soft: rgb(59 143 230 / 0.16);
+  --ring: #60a5fa;
+
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #9085e9;
+  --grid: #1f2a3f;
+  --axis: #64748b;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-serious: var(--serious);
+  --color-critical: var(--critical);
+
+  --animate-wave: wave 7s linear infinite;
+  --animate-wave-slow: wave 11s linear infinite reverse;
+  --animate-fade-in: fade-in 0.18s ease-out;
+  --animate-pop-in: pop-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-in: slide-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-bg font-sans text-fg;
+    /* Resplandor azul suave bajo la cabecera */
+    background-image: radial-gradient(1200px 380px at 50% -120px, color-mix(in oklab, var(--primary) 14%, transparent), transparent);
+    background-repeat: no-repeat;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Iconos del selector de fecha/hora visibles en modo oscuro */
+  .dark input::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+  }
+}
+
+/* Barras de desplazamiento discretas */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
+}
+
+/* Columnas numéricas alineadas */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

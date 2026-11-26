@@ -1,0 +1,19 @@
+# Dependencias y build
+node_modules
+dist
+dist-ssr
+*.local
+
+# Variables de entorno (contienen las claves de Supabase)
+.env
+.env.local
+.env.*.local
+
+# Logs y editores
+logs
+*.log
+npm-debug.log*
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
