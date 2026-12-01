@@ -17,7 +17,7 @@ function leerSesion() {
 
 /**
  * Mantiene el usuario que inició sesión. El login se valida en la base de
- * datos con la función fn_login (bcrypt vía pgcrypto) y la sesión se guarda
+ * datos con el endpoint api_auth_login (bcrypt vía pgcrypto) y la sesión se guarda
  * en localStorage para no pedir la contraseña al recargar.
  */
 export function AuthProvider({ children }) {

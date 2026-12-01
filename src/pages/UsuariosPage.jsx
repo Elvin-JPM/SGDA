@@ -180,7 +180,7 @@ export default function UsuariosPage() {
         {consulta.error ? (
           <ErrorState error={consulta.error} onRetry={consulta.refetch} />
         ) : (
-          <DataTable columns={columnas} rows={usuarios} rowKey={(u) => u.id_usuario} loading={consulta.isPending} fetching={consulta.isFetching} />
+          <DataTable columns={columnas} rows={usuarios} rowKey={(u) => u.id_usuario} loading={consulta.isPending} fetching={consulta.isPlaceholderData} />
         )}
       </Card>
 

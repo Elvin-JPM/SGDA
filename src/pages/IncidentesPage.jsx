@@ -249,7 +249,7 @@ export default function IncidentesPage() {
                 rows={lista.data?.rows}
                 rowKey={(i) => i.id_incidente}
                 loading={lista.isPending}
-                fetching={lista.isFetching}
+                fetching={lista.isPlaceholderData}
                 sort={tabla}
                 onSort={tabla.ordenar}
               />

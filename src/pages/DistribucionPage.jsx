@@ -213,7 +213,7 @@ export default function DistribucionPage() {
               rows={lista.data?.rows}
               rowKey={(d) => d.id_distribucion}
               loading={lista.isPending}
-              fetching={lista.isFetching}
+              fetching={lista.isPlaceholderData}
               sort={tabla}
               onSort={tabla.ordenar}
             />

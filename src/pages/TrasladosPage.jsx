@@ -162,7 +162,7 @@ export default function TrasladosPage() {
               rows={lista.data?.rows}
               rowKey={(t) => t.id_traslado}
               loading={lista.isPending}
-              fetching={lista.isFetching}
+              fetching={lista.isPlaceholderData}
               sort={tabla}
               onSort={tabla.ordenar}
             />

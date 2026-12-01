@@ -157,7 +157,7 @@ export default function IngresosPage() {
               rows={lista.data?.rows}
               rowKey={(f) => f.id_ingreso}
               loading={lista.isPending}
-              fetching={lista.isFetching}
+              fetching={lista.isPlaceholderData}
               sort={tabla}
               onSort={tabla.ordenar}
             />
