@@ -18,11 +18,11 @@ Supabase publica en `POST /rest/v1/rpc/<endpoint>`.
 | --- | --- |
 | Interfaz | React 19 · JavaScript (JSX) · Vite 8 |
 | Estilos | Tailwind CSS 4 (tema claro/oscuro) · iconos Lucide |
-| Datos | `fetch` a los endpoints SQL (`src/lib/api.js`) · TanStack Query 5 (caché, paginación, refresco) · `@supabase/supabase-js` solo para Realtime |
+| Datos | `fetch` a los endpoints SQL (`src/lib/api.js`) · TanStack Query 5 (caché, paginación y actualización automática) |
 | Formularios | react-hook-form + Zod 4 (validaciones que replican los `CHECK` del DDL) |
 | Gráficos | Recharts 3 |
 | Rutas | React Router 7 |
-| Base de datos | PostgreSQL (Supabase) · 80 endpoints (funciones SQL) · vistas · triggers · RLS · Realtime |
+| Base de datos | PostgreSQL (Supabase) · 78 endpoints (funciones SQL) · vistas · triggers de stock · RLS |
 
 ## Puesta en marcha
 
@@ -50,9 +50,8 @@ npm install
       - Crea los **triggers** que mantienen `deposito.cantidad_actual` y las **vistas** de reportes.
       - Activa **RLS** y quita al rol de la API (`anon`) todo acceso directo a tablas, vistas y secuencias.
    2. `endpoints.sql`
-      - Crea los **80 endpoints** `api_*` (uno por cada consulta u operación de la app).
+      - Crea los **78 endpoints** `api_*` (uno por cada consulta u operación de la app).
       - Da al rol `anon` solo permiso `EXECUTE` sobre los endpoints.
-      - Crea el trigger que avisa los cambios por **Realtime** (Broadcast).
 
 3. **Arrancar la app:**
 
@@ -60,9 +59,7 @@ npm install
    npm run dev
    ```
 
-   Abre http://localhost:5173. La pantalla **Diagnóstico de conexión** (enlace en el login) comprueba
-   variables, registros por tabla, secuencias, RLS, que no haya acceso directo a las tablas, los objetos
-   de los scripts y Realtime.
+   Abre http://localhost:5173.
 
 4. **Iniciar sesión** con un correo de la tabla `usuario` (el login muestra "Usuarios de prueba").
    Las contraseñas se verifican contra el hash bcrypt dentro de PostgreSQL. Si no conoces las contraseñas
@@ -88,7 +85,7 @@ SGDA/
 │   ├── auth/                  # Sesión, permisos por rol y protección de rutas
 │   ├── lib/                   # api.js (fetch a los endpoints), errores, formato, validaciones, caché
 │   ├── services/              # Una función por endpoint: arma los parámetros p_… y llama a api()
-│   ├── hooks/                 # useLookup, useFormModal, useMutacion, useRealtimeSync…
+│   ├── hooks/                 # useLookup, useFormModal, useMutacion, useTableState…
 │   ├── config/crud.jsx        # Configuración de las tablas con CRUD genérico
 │   ├── components/
 │   │   ├── ui/                # Botones, inputs, modal, tabla, badges, tarjetas…
@@ -140,7 +137,7 @@ $$;
 
 Los endpoints son `SECURITY DEFINER` y el rol de la API (`anon`) solo tiene `EXECUTE` sobre ellos: la clave
 publishable **no puede** leer ni modificar las tablas directamente. La página **Administración → Endpoints SQL**
-lista los 80 endpoints leyendo el catálogo de PostgreSQL (`pg_proc`), con sus parámetros, su código SQL y un
+lista los 78 endpoints leyendo el catálogo de PostgreSQL (`pg_proc`), con sus parámetros, su código SQL y un
 botón para probar las consultas.
 
 ## Módulos
@@ -149,19 +146,18 @@ botón para probar las consultas.
 | --- | --- |
 | **Dashboard** | KPIs del periodo (`api_dashboard_kpis`), ingreso vs. distribución acumulados, nivel de depósitos, ingresos por fuente, distribución por sector, incidentes por tipo, sectores que reciben agua hoy e incidentes abiertos |
 | **Depósitos** | Tanques animados con su nivel; balance acumulado; línea de tiempo de movimientos; CRUD |
-| **Ingresos / Traslados / Distribución** | Tablas con filtros, orden y paginación en el servidor; totales; exportación CSV; CRUD con aviso de stock/capacidad |
+| **Ingresos / Traslados / Distribución** | Tablas con filtros, orden y paginación en el servidor; totales; CRUD con aviso de stock/capacidad |
 | **Incidentes** | Tablero Kanban (arrastrar para cambiar de estado, con actualización optimista) y vista de tabla; ubicación en depósito **o** sector |
 | **Sectores y localidades** | Vista maestro-detalle: responsable, estadísticas, horarios y CRUD de localidades |
 | **Horarios** | Calendario semanal por sector; clic en una celda para crear o editar |
 | **Fuentes / Catálogos** | CRUD genérico con búsqueda y activar/desactivar en línea |
 | **Usuarios** | Alta con contraseña hasheada en la BD, edición, cambio de contraseña, activar/desactivar |
-| **Reportes** | Vistas SQL (balance de depósitos, sectores, fuentes) con totales, CSV y la consulta SQL visible |
+| **Reportes** | Vistas SQL (balance de depósitos, sectores, fuentes) con totales y la consulta SQL visible |
 | **Endpoints SQL** | Catálogo de los endpoints con su código SQL y prueba en vivo |
-| **Diagnóstico** | Verificación de la conexión, de los scripts y de que no haya acceso directo a las tablas |
 
-Todo se actualiza **en vivo**: un trigger (`trg_notificar_cambio`) avisa por Supabase Realtime qué tabla
-cambió y la app vuelve a pedir esos datos a los endpoints. Si otra persona registra un ingreso, el nivel de
-los depósitos cambia en todas las pantallas abiertas. El indicador "En vivo" aparece en el encabezado.
+Las pantallas se **actualizan solas**: cada pantalla visible vuelve a pedir sus datos a los endpoints cada
+5 segundos (y al volver a la pestaña). Si otra persona registra un ingreso, el nivel de los depósitos cambia
+en las demás pantallas abiertas. La actualización se pausa mientras se guarda un cambio.
 
 ## Conceptos de bases de datos que se ven en la app
 
@@ -173,11 +169,11 @@ los depósitos cambia en todas las pantallas abiertas. El indicador "En vivo" ap
 | Funciones de ventana | `COUNT(*) OVER ()` devuelve el total de filas junto con la página |
 | `UNION ALL` | `api_deposito_movimientos`: ingresos, traslados y distribución en una sola línea de tiempo |
 | `GROUP BY`, `SUM`, `COUNT`, `AVG` | `api_dashboard_*`, `api_*_resumen` y las vistas |
-| `WITH` (CTE) y subconsultas | `api_dashboard_kpis` |
+| Subconsultas | `api_dashboard_kpis`: cada indicador es un `SELECT` dentro de otro |
 | `INSERT` / `UPDATE` / `DELETE … RETURNING` | Endpoints `_crear`, `_actualizar` y `_eliminar` de cada tabla |
 | Vistas | `v_deposito_estado`, `v_movimiento_diario`, `v_resumen_sector`, `v_resumen_fuente` |
-| Funciones SQL y PL/pgSQL | Los 80 endpoints `api_*` |
-| Catálogo del sistema | `api_diagnostico_*` consulta `pg_proc`, `pg_class`, `pg_trigger`… |
+| Funciones SQL y PL/pgSQL | Los 78 endpoints `api_*` |
+| Catálogo del sistema | `api_endpoint_listar` consulta `pg_proc` para listar los endpoints con su código |
 | Triggers | Ingresos, traslados y distribución actualizan el stock; rechazan stock negativo o exceso de capacidad |
 | Restricciones | `CHECK`, `UNIQUE` y llaves foráneas: los errores se muestran con mensajes claros |
 | Seguridad | `SECURITY DEFINER` + `GRANT EXECUTE`/`REVOKE`, RLS sin acceso directo a tablas, bcrypt con `pgcrypto` (el hash nunca sale de la BD) |

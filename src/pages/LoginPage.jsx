@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, ChartColumn, Container, Eye, EyeOff, Lock, Mail, Radio, Stethoscope, Users, Waypoints } from 'lucide-react'
+import { ArrowRight, ChartColumn, Container, Eye, EyeOff, Lock, Mail, ShieldCheck, Users, Waypoints } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { useAuth } from '@/auth/AuthContext'
 import { Brand } from '@/components/layout/Brand'
@@ -23,7 +23,7 @@ const CARACTERISTICAS = [
   { icon: Container, texto: 'Nivel de cada depósito en tiempo real' },
   { icon: Waypoints, texto: 'Ingresos, traslados y distribución por sector' },
   { icon: ChartColumn, texto: 'Indicadores y reportes calculados en la base de datos' },
-  { icon: Radio, texto: 'Actualizaciones en vivo con Supabase Realtime' },
+  { icon: ShieldCheck, texto: 'Datos protegidos: solo se accede con endpoints SQL' },
 ]
 
 function Olas() {
@@ -169,14 +169,6 @@ export function LoginPage() {
               </ul>
             </details>
           )}
-
-          <Link
-            to="/diagnostico"
-            className="mt-6 inline-flex items-center gap-2 text-sm text-muted transition hover:text-primary"
-          >
-            <Stethoscope className="size-4" />
-            Diagnóstico de conexión con Supabase
-          </Link>
         </div>
       </section>
     </div>

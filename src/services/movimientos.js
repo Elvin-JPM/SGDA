@@ -7,9 +7,6 @@ import { api, apiPaginada, num } from '@/lib/api'
  * Las operaciones de crear / editar / eliminar están en services/crud.js.
  */
 
-const LIMITE_EXPORTACION = 5000
-const TODO = { page: 1, pageSize: LIMITE_EXPORTACION }
-
 // ─────────────────────────────── Ingresos de agua ───────────────────────────────
 
 const filtrosIngreso = (f) => ({
@@ -21,9 +18,6 @@ const filtrosIngreso = (f) => ({
 })
 
 export const listarIngresos = (filtros, tabla) => apiPaginada('api_ingreso_agua_listar', filtrosIngreso(filtros), tabla)
-
-export const exportarIngresos = async (filtros) =>
-  (await apiPaginada('api_ingreso_agua_listar', filtrosIngreso(filtros), { ...TODO, sortKey: 'fecha_hora', asc: false })).rows
 
 export const resumenIngresos = async (filtros) => (await api('api_ingreso_agua_resumen', filtrosIngreso(filtros)))[0]
 
@@ -38,9 +32,6 @@ const filtrosTraslado = (f) => ({
 
 export const listarTraslados = (filtros, tabla) => apiPaginada('api_traslado_interno_listar', filtrosTraslado(filtros), tabla)
 
-export const exportarTraslados = async (filtros) =>
-  (await apiPaginada('api_traslado_interno_listar', filtrosTraslado(filtros), { ...TODO, sortKey: 'fecha_hora', asc: false })).rows
-
 export const resumenTraslados = async (filtros) => (await api('api_traslado_interno_resumen', filtrosTraslado(filtros)))[0]
 
 // ─────────────────────────────── Distribución ───────────────────────────────
@@ -53,9 +44,6 @@ const filtrosDistribucion = (f) => ({
 })
 
 export const listarDistribuciones = (filtros, tabla) => apiPaginada('api_distribucion_listar', filtrosDistribucion(filtros), tabla)
-
-export const exportarDistribuciones = async (filtros) =>
-  (await apiPaginada('api_distribucion_listar', filtrosDistribucion(filtros), { ...TODO, sortKey: 'fecha', asc: false })).rows
 
 export const resumenDistribuciones = async (filtros) => (await api('api_distribucion_resumen', filtrosDistribucion(filtros)))[0]
 

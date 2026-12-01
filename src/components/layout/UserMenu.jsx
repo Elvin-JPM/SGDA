@@ -1,6 +1,5 @@
-import { ChevronDown, LogOut, Stethoscope } from 'lucide-react'
+import { ChevronDown, LogOut } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { useAuth } from '@/auth/AuthContext'
 import { useClickOutside } from '@/hooks/useClickOutside'
 import { cn, nombreCompleto } from '@/lib/utils'
@@ -42,13 +41,6 @@ export function UserMenu() {
             </div>
           </div>
           <div className="p-2">
-            <Link
-              to="/diagnostico"
-              onClick={() => setAbierto(false)}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-fg-2 transition hover:bg-surface-2 hover:text-fg"
-            >
-              <Stethoscope className="size-4" /> Diagnóstico de conexión
-            </Link>
             <button
               type="button"
               onClick={logout}

@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowLeftRight, ArrowRight, Download, Pencil, Plus, Trash } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, Pencil, Plus, Trash } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -19,13 +19,12 @@ import { useFormModal } from '@/hooks/useFormModal'
 import { opciones, useLookup } from '@/hooks/useLookup'
 import { useMutacion } from '@/hooks/useMutacion'
 import { useTableState } from '@/hooks/useTableState'
-import { descargarCsv } from '@/lib/csv'
 import { errorMessage } from '@/lib/errors'
 import { aInputFechaHora, ahoraLocal, fmtEntero, fmtFechaHora, fmtVol } from '@/lib/format'
 import { cantidad, fecha, id } from '@/lib/schemas'
-import { nombreCompleto, persona } from '@/lib/utils'
+import { persona } from '@/lib/utils'
 import { traslados } from '@/services/crud'
-import { exportarTraslados, listarTraslados, resumenTraslados } from '@/services/movimientos'
+import { listarTraslados, resumenTraslados } from '@/services/movimientos'
 
 const schema = z
   .object({
@@ -92,23 +91,6 @@ export default function TrasladosPage() {
     onSuccess: () => setEliminando(null),
   })
 
-  const exportar = async () => {
-    try {
-      const filas = await exportarTraslados(filtros)
-      descargarCsv('traslados_internos', filas, [
-        { header: 'ID', value: (t) => t.id_traslado },
-        { header: 'Fecha y hora', value: (t) => t.fecha_hora.replace('T', ' ') },
-        { header: 'Origen', value: (t) => t.origen },
-        { header: 'Destino', value: (t) => t.destino },
-        { header: 'Cantidad (m³)', value: (t) => t.cantidad },
-        { header: 'Registrado por', value: (t) => nombreCompleto(persona(t, 'usuario')) },
-      ])
-      toast.success(`${filas.length} registros exportados`)
-    } catch (err) {
-      toast.error(errorMessage(err))
-    }
-  }
-
   const opcionesDep = opciones(depositos, 'id_deposito', 'nombre')
   const columnas = [
     { key: 'fecha', header: 'Fecha y hora', sortKey: 'fecha_hora', cell: (t) => <span className="tabular whitespace-nowrap">{fmtFechaHora(t.fecha_hora)}</span> },
@@ -151,16 +133,11 @@ export default function TrasladosPage() {
         description="Movimientos de agua entre depósitos (por ejemplo, de una planta a un tanque de barrio)."
         icon={ArrowLeftRight}
         actions={
-          <>
-            <Button variant="secondary" icon={Download} onClick={exportar}>
-              Exportar CSV
+          editable && (
+            <Button icon={Plus} onClick={() => modal.abrir()}>
+              Registrar traslado
             </Button>
-            {editable && (
-              <Button icon={Plus} onClick={() => modal.abrir()}>
-                Registrar traslado
-              </Button>
-            )}
-          </>
+          )
         }
       />
 

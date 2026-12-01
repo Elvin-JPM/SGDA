@@ -1,4 +1,4 @@
-import { LogOut, Stethoscope } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { useAuth } from '@/auth/AuthContext'
 import { cn, nombreCompleto } from '@/lib/utils'
@@ -48,10 +48,7 @@ export function MobileMenu({ onClose }) {
           )}
         </nav>
 
-        <div className="mt-4 grid gap-1 border-t border-border pt-4 sm:grid-cols-2">
-          <NavLink to="/diagnostico" onClick={onClose} className={ITEM}>
-            <Stethoscope className="size-[18px]" /> Diagnóstico de conexión
-          </NavLink>
+        <div className="mt-4 border-t border-border pt-4">
           <button
             type="button"
             onClick={logout}

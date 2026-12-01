@@ -11,7 +11,7 @@ import { StatCard } from '@/components/ui/StatCard'
 import { api } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
-import { listarEndpoints } from '@/services/diagnostico'
+import { listarEndpoints } from '@/services/endpoints'
 
 /** "p_desde date DEFAULT NULL::date, p_limite integer DEFAULT 10" → [{ nombre, tipo, opcional }] */
 function parametros(texto) {
@@ -40,10 +40,11 @@ const filas = await respuesta.json()   // resultado del SELECT de la función`
 /**
  * Catálogo de endpoints de la API: cada uno es una función SQL de
  * supabase/endpoints.sql. La lista y el código se leen de pg_proc mediante
- * el endpoint api_diagnostico_endpoints.
+ * el endpoint api_endpoint_listar.
  */
 export default function EndpointsPage() {
-  const consulta = useQuery({ queryKey: ['endpoints'], queryFn: listarEndpoints })
+  // El catálogo no cambia mientras se usa la app: no hace falta refrescarlo
+  const consulta = useQuery({ queryKey: ['endpoints'], queryFn: listarEndpoints, refetchInterval: false })
   const [busqueda, setBusqueda] = useState('')
   const [modulo, setModulo] = useState('')
   const [tipo, setTipo] = useState('')

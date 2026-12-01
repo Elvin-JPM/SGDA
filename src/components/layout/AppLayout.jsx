@@ -1,10 +1,7 @@
 import { Menu, Moon, Sun, X } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { Outlet } from 'react-router'
-import { useAuth } from '@/auth/AuthContext'
-import { useRealtimeSync } from '@/hooks/useRealtimeSync'
 import { useTheme } from '@/hooks/useTheme'
-import { cn } from '@/lib/utils'
 import { Spinner } from '../ui/Misc'
 import { Brand } from './Brand'
 import { MobileMenu } from './MobileMenu'
@@ -26,28 +23,9 @@ function BordeOla() {
     </div>
   )
 }
-
-function EstadoEnVivo({ estado }) {
-  const conectado = estado === 'SUBSCRIBED'
-  return (
-    <span
-      className="hidden items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/15 sm:inline-flex"
-      title={conectado ? 'Los datos se actualizan automáticamente (Supabase Realtime)' : `Realtime: ${estado}`}
-    >
-      <span className="relative flex size-2">
-        {conectado && <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-300 opacity-75" />}
-        <span className={cn('relative inline-flex size-2 rounded-full', conectado ? 'bg-emerald-400' : 'bg-slate-400')} />
-      </span>
-      {conectado ? 'En vivo' : 'Conectando…'}
-    </span>
-  )
-}
-
 export function AppLayout() {
-  const { usuario } = useAuth()
   const { oscuro, alternar } = useTheme()
   const [menuAbierto, setMenuAbierto] = useState(false)
-  const estadoRealtime = useRealtimeSync(usuario)
 
   return (
     <div className="min-h-dvh">
@@ -64,7 +42,6 @@ export function AppLayout() {
             <TopNav className="hidden lg:flex" />
 
             <div className="ml-auto flex items-center gap-2">
-              <EstadoEnVivo estado={estadoRealtime} />
               <button
                 type="button"
                 onClick={alternar}

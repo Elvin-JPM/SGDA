@@ -1,14 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { Code, Container, Download, FileChartColumn, MapPin, Mountain } from 'lucide-react'
+import { Code, Container, FileChartColumn, MapPin, Mountain } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable } from '@/components/ui/DataTable'
 import { ErrorState, Segmented } from '@/components/ui/Misc'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Meter } from '@/components/ui/StatCard'
-import { descargarCsv } from '@/lib/csv'
 import { fmtEntero, fmtFecha, fmtPct, fmtRelativo, fmtVol } from '@/lib/format'
 import { cn, sumar } from '@/lib/utils'
 import { nivelDeposito } from '@/lib/visual'
@@ -75,17 +73,6 @@ LEFT JOIN (SELECT id_deposito, SUM(volumen) total FROM distribucion GROUP BY id_
         },
       },
     ],
-    csv: [
-      { header: 'Depósito', value: (r) => r.nombre },
-      { header: 'Capacidad (m³)', value: (r) => r.capacidad_maxima },
-      { header: 'Actual (m³)', value: (r) => r.cantidad_actual },
-      { header: 'Porcentaje', value: (r) => r.porcentaje },
-      { header: 'Ingresado (m³)', value: (r) => r.total_ingresado },
-      { header: 'Traslado entrante (m³)', value: (r) => r.total_traslado_entrada },
-      { header: 'Traslado saliente (m³)', value: (r) => r.total_traslado_salida },
-      { header: 'Distribuido (m³)', value: (r) => r.total_distribuido },
-      { header: 'Balance neto (m³)', value: (r) => balance(r).toFixed(2) },
-    ],
     totales: (filas) => [
       { label: 'Ingresado', valor: fmtVol(sumar(filas, 'total_ingresado')) },
       { label: 'Distribuido', valor: fmtVol(sumar(filas, 'total_distribuido')) },
@@ -132,18 +119,6 @@ GROUP BY s.id_sector, u.nombre, u.apellido;`,
         ),
       },
     ],
-    csv: [
-      { header: 'Sector', value: (r) => r.nombre },
-      { header: 'Responsable', value: (r) => r.responsable },
-      { header: 'Localidades', value: (r) => r.localidades },
-      { header: 'Horarios activos', value: (r) => r.horarios_activos },
-      { header: 'Jornadas', value: (r) => r.jornadas },
-      { header: 'Volumen distribuido (m³)', value: (r) => r.volumen_distribuido },
-      { header: 'Promedio por jornada (m³)', value: (r) => r.volumen_promedio },
-      { header: 'Última distribución', value: (r) => r.ultima_fecha },
-      { header: 'Incidentes abiertos', value: (r) => r.incidentes_abiertos },
-      { header: 'Incidentes totales', value: (r) => r.incidentes_total },
-    ],
     totales: (filas) => [
       { label: 'Sectores', valor: fmtEntero(filas.length) },
       { label: 'Localidades', valor: fmtEntero(sumar(filas, 'localidades')) },
@@ -177,15 +152,6 @@ GROUP BY f.id_fuente;`,
       { key: 'ultimo', header: 'Último ingreso', cell: (r) => <span className="text-sm text-muted">{r.ultimo_ingreso ? fmtRelativo(r.ultimo_ingreso) : '—'}</span> },
       { key: 'estado', header: 'Estado', cell: (r) => <Badge tone={r.activa ? 'green' : 'gray'}>{r.activa ? 'Activa' : 'Inactiva'}</Badge> },
     ],
-    csv: [
-      { header: 'Fuente', value: (r) => r.nombre },
-      { header: 'Ubicación', value: (r) => r.ubicacion },
-      { header: 'Ingresos', value: (r) => r.ingresos },
-      { header: 'Volumen total (m³)', value: (r) => r.volumen_total },
-      { header: 'Promedio (m³)', value: (r) => r.volumen_promedio },
-      { header: 'Último ingreso', value: (r) => r.ultimo_ingreso },
-      { header: 'Activa', value: (r) => (r.activa ? 'Sí' : 'No') },
-    ],
     totales: (filas) => [
       { label: 'Fuentes', valor: fmtEntero(filas.length) },
       { label: 'Ingresos', valor: fmtEntero(sumar(filas, 'ingresos')) },
@@ -210,11 +176,6 @@ export default function ReportesPage() {
         title="Reportes"
         description="Resúmenes calculados en PostgreSQL: cada reporte es un endpoint que consulta una vista (JOIN + GROUP BY)."
         icon={FileChartColumn}
-        actions={
-          <Button variant="secondary" icon={Download} disabled={!filas.length} onClick={() => descargarCsv(`reporte_${actual}`, filas, rep.csv)}>
-            Exportar CSV
-          </Button>
-        }
       />
 
       <div className="scroll-thin mb-4 overflow-x-auto">

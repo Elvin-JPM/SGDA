@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowDownToLine, Download, Pencil, Plus, Trash } from 'lucide-react'
+import { ArrowDownToLine, Pencil, Plus, Trash } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -20,13 +20,12 @@ import { useFormModal } from '@/hooks/useFormModal'
 import { opciones, useLookup } from '@/hooks/useLookup'
 import { useMutacion } from '@/hooks/useMutacion'
 import { useTableState } from '@/hooks/useTableState'
-import { descargarCsv } from '@/lib/csv'
 import { errorMessage } from '@/lib/errors'
 import { aInputFechaHora, ahoraLocal, fmtEntero, fmtFechaHora, fmtVol } from '@/lib/format'
 import { cantidad, fecha, id } from '@/lib/schemas'
 import { nombreCompleto, persona } from '@/lib/utils'
 import { ingresos } from '@/services/crud'
-import { exportarIngresos, listarIngresos, resumenIngresos } from '@/services/movimientos'
+import { listarIngresos, resumenIngresos } from '@/services/movimientos'
 
 const schema = z.object({
   id_fuente: id('Seleccione la fuente'),
@@ -91,24 +90,6 @@ export default function IngresosPage() {
     onSuccess: () => setEliminando(null),
   })
 
-  const exportar = async () => {
-    try {
-      const filas = await exportarIngresos(filtros)
-      descargarCsv('ingresos_agua', filas, [
-        { header: 'ID', value: (f) => f.id_ingreso },
-        { header: 'Fecha y hora', value: (f) => f.fecha_hora.replace('T', ' ') },
-        { header: 'Fuente', value: (f) => f.fuente },
-        { header: 'Depósito', value: (f) => f.deposito },
-        { header: 'Medio de transporte', value: (f) => f.medio_transporte },
-        { header: 'Volumen (m³)', value: (f) => f.volumen },
-        { header: 'Registrado por', value: (f) => nombreCompleto(persona(f, 'usuario')) },
-      ])
-      toast.success(`${filas.length} registros exportados`)
-    } catch (e) {
-      toast.error(errorMessage(e))
-    }
-  }
-
   const columnas = [
     { key: 'fecha', header: 'Fecha y hora', sortKey: 'fecha_hora', cell: (f) => <span className="tabular whitespace-nowrap">{fmtFechaHora(f.fecha_hora)}</span> },
     { key: 'fuente', header: 'Fuente', sortKey: 'fuente', cell: (f) => <span className="font-medium">{f.fuente}</span> },
@@ -141,16 +122,11 @@ export default function IngresosPage() {
         description="Agua que entra a los depósitos desde las fuentes de abastecimiento."
         icon={ArrowDownToLine}
         actions={
-          <>
-            <Button variant="secondary" icon={Download} onClick={exportar}>
-              Exportar CSV
+          editable && (
+            <Button icon={Plus} onClick={() => modal.abrir()}>
+              Registrar ingreso
             </Button>
-            {editable && (
-              <Button icon={Plus} onClick={() => modal.abrir()}>
-                Registrar ingreso
-              </Button>
-            )}
-          </>
+          )
         }
       />
 

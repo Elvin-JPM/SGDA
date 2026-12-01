@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { CalendarClock, Download, Pencil, Plus, Trash, TriangleExclamationPoint, Waypoints } from 'lucide-react'
+import { CalendarClock, Pencil, Plus, Trash, TriangleExclamationPoint, Waypoints } from 'lucide-react'
 import { useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -21,13 +21,12 @@ import { useFormModal } from '@/hooks/useFormModal'
 import { opciones, useLookup } from '@/hooks/useLookup'
 import { useMutacion } from '@/hooks/useMutacion'
 import { useTableState } from '@/hooks/useTableState'
-import { descargarCsv } from '@/lib/csv'
 import { errorMessage } from '@/lib/errors'
 import { aInputHora, DIAS, diaSemana, fmtDuracion, fmtEntero, fmtFecha, fmtHora, fmtVol, hoyISO } from '@/lib/format'
 import { cantidad, fecha, hora, horaMayor, id } from '@/lib/schemas'
-import { nombreCompleto, persona } from '@/lib/utils'
+import { persona } from '@/lib/utils'
 import { distribuciones } from '@/services/crud'
-import { exportarDistribuciones, listarDistribuciones, resumenDistribuciones } from '@/services/movimientos'
+import { listarDistribuciones, resumenDistribuciones } from '@/services/movimientos'
 
 const schema = z
   .object({
@@ -140,25 +139,6 @@ export default function DistribucionPage() {
     onSuccess: () => setEliminando(null),
   })
 
-  const exportar = async () => {
-    try {
-      const filas = await exportarDistribuciones(filtros)
-      descargarCsv('distribucion', filas, [
-        { header: 'ID', value: (d) => d.id_distribucion },
-        { header: 'Fecha', value: (d) => d.fecha },
-        { header: 'Hora inicio', value: (d) => fmtHora(d.hora_inicio) },
-        { header: 'Hora fin', value: (d) => fmtHora(d.hora_fin) },
-        { header: 'Sector', value: (d) => d.sector },
-        { header: 'Depósito', value: (d) => d.deposito },
-        { header: 'Volumen (m³)', value: (d) => d.volumen },
-        { header: 'Registrado por', value: (d) => nombreCompleto(persona(d, 'usuario')) },
-      ])
-      toast.success(`${filas.length} registros exportados`)
-    } catch (err) {
-      toast.error(errorMessage(err))
-    }
-  }
-
   const columnas = [
     { key: 'fecha', header: 'Fecha', sortKey: 'fecha', cell: (d) => <span className="tabular whitespace-nowrap">{fmtFecha(d.fecha)}</span> },
     {
@@ -199,16 +179,11 @@ export default function DistribucionPage() {
         description="Agua entregada desde los depósitos a cada sector de la ciudad."
         icon={Waypoints}
         actions={
-          <>
-            <Button variant="secondary" icon={Download} onClick={exportar}>
-              Exportar CSV
+          editable && (
+            <Button icon={Plus} onClick={() => modal.abrir(null, { id_sector: miSector?.id_sector })}>
+              Registrar distribución
             </Button>
-            {editable && (
-              <Button icon={Plus} onClick={() => modal.abrir(null, { id_sector: miSector?.id_sector })}>
-                Registrar distribución
-              </Button>
-            )}
-          </>
+          )
         }
       />
 
