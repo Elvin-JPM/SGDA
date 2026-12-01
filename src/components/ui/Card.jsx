@@ -22,7 +22,3 @@ export function CardHeader({ title, description, icon: Icon, actions, className 
     </div>
   )
 }
-
-export function CardContent({ className, ...props }) {
-  return <div className={cn('p-5', className)} {...props} />
-}

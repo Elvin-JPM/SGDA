@@ -17,3 +17,7 @@ npm-debug.log*
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# Scripts SQL y documentos (se guardan aparte, fuera de GitHub)
+supabase/
+docs/

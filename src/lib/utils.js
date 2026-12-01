@@ -24,6 +24,3 @@ export function iniciales(nombre = '', apellido = '') {
 }
 
 export const sumar = (filas, campo) => filas.reduce((acc, f) => acc + Number(f[campo] ?? 0), 0)
-
-/** Convierte '' en null (para columnas opcionales). */
-export const vacioANull = (v) => (v === '' || v === undefined ? null : v)

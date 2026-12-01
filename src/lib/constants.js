@@ -16,15 +16,6 @@ export const ESTADO = {
   CANCELADO: 4,
 }
 
-export const ESTADOS_ABIERTOS = [ESTADO.PENDIENTE, ESTADO.EN_ATENCION]
-
-export const PRIORIDAD = {
-  BAJA: 1,
-  MEDIA: 2,
-  ALTA: 3,
-  CRITICA: 4,
-}
-
 /** Conteo de registros del script de inserción (para el diagnóstico). */
 export const TABLAS = [
   { tabla: 'rol', pk: 'id_rol', esperado: 4, etiqueta: 'Rol' },
