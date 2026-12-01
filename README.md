@@ -5,8 +5,12 @@ fuentes de abastecimiento, depósitos, ingresos de agua, traslados internos, dis
 horarios de suministro e incidentes de la red.
 
 **La app no consulta las tablas directamente.** Todas las operaciones son peticiones HTTP a
-**endpoints**: funciones SQL (`SELECT`, `INSERT`, `UPDATE`, `DELETE`…) definidas en
-[`supabase/endpoints.sql`](supabase/endpoints.sql), que Supabase publica en `POST /rest/v1/rpc/<endpoint>`.
+**endpoints**: funciones SQL (`SELECT`, `INSERT`, `UPDATE`, `DELETE`…) creadas en la base de datos, que
+Supabase publica en `POST /rest/v1/rpc/<endpoint>`.
+
+> Los scripts SQL que crean la base de datos (`setup_app.sql` y `endpoints.sql`) **no están en este
+> repositorio**: se guardan aparte. La app no los necesita para funcionar; solo se usan para crear o
+> modificar los endpoints en Supabase.
 
 ## Stack
 
@@ -37,14 +41,15 @@ npm install
 
    Hay una plantilla en `.env.example`.
 
-2. **Scripts SQL (obligatorios).** En Supabase → *SQL Editor* → *New query*, ejecuta **en este orden**
-   (los dos son idempotentes: se pueden repetir):
-   1. [`supabase/setup_app.sql`](supabase/setup_app.sql)
+2. **Base de datos (una sola vez por proyecto de Supabase).** Si la base de datos aún no tiene los
+   endpoints, en Supabase → *SQL Editor* → *New query* ejecuta **en este orden** los dos scripts que se
+   guardan fuera del repositorio (ambos son idempotentes: se pueden repetir):
+   1. `setup_app.sql`
       - **Sincroniza las secuencias `SERIAL`.** Los datos iniciales se insertaron con IDs explícitos, así que
         sin este paso el primer `INSERT` fallaría con *duplicate key*.
       - Crea los **triggers** que mantienen `deposito.cantidad_actual` y las **vistas** de reportes.
       - Activa **RLS** y quita al rol de la API (`anon`) todo acceso directo a tablas, vistas y secuencias.
-   2. [`supabase/endpoints.sql`](supabase/endpoints.sql)
+   2. `endpoints.sql`
       - Crea los **80 endpoints** `api_*` (uno por cada consulta u operación de la app).
       - Da al rol `anon` solo permiso `EXECUTE` sobre los endpoints.
       - Crea el trigger que avisa los cambios por **Realtime** (Broadcast).
@@ -76,9 +81,6 @@ npm install
 
 ```
 SGDA/
-├── supabase/
-│   ├── setup_app.sql          # Secuencias, seguridad de tablas, triggers y vistas
-│   └── endpoints.sql          # Los 80 endpoints de la API (funciones SQL) y Realtime
 ├── src/
 │   ├── main.jsx               # Punto de entrada (providers)
 │   ├── App.jsx                # Rutas (páginas con carga diferida)
@@ -113,7 +115,7 @@ await api('api_ingreso_agua_listar', { p_desde: '2026-10-01', p_hasta: '2026-10-
 ```
 
 ```sql
--- supabase/endpoints.sql
+-- endpoints.sql (guardado fuera del repositorio)
 create function api_ingreso_agua_listar(p_desde date default null, p_hasta date default null, ...)
 returns table (id_ingreso int, volumen numeric, fuente varchar, ..., total_filas bigint)
 as $$
